@@ -34,6 +34,54 @@
 end
 
 
+@testset "Laurent modules and linear systems" begin
+  # Test module functionality over Laurent polynomial rings
+  # This addresses GitHub issue #5673
+
+  for K in [QQ, GF(5)]
+    R, (x, y, z) = laurent_polynomial_ring(K, [:x, :y, :z])
+
+    # Test solving linear systems
+    A = matrix(R, 2, 2, [x, y, z, x^-1])
+    u_expected = matrix(R, 2, 1, [one(R), one(R)])
+    b = A * u_expected
+
+    # Test can_solve
+    @test can_solve(A, b)
+
+    # Test can_solve_with_solution
+    solvable, u = can_solve_with_solution(A, b)
+    @test solvable
+    @test A * u == b
+
+    # Test solve
+    u2 = solve(A, b)
+    @test A * u2 == b
+
+    # Test with non-solvable system
+    A_singular = matrix(R, 2, 2, [x, x, y, y])
+    b_bad = matrix(R, 2, 1, [one(R), z])
+    @test !can_solve(A_singular, b_bad)
+  end
+
+  # Test the example from the GitHub issue
+  F = GF(2)
+  R, (x, y, z) = laurent_polynomial_ring(F, ["x", "y", "z"])
+
+  A = matrix(R, 3, 3, [
+      x       y^-1   one(R);
+      z      x^-1   y;
+      one(R) z^-1   x*y^-1
+  ])
+
+  u_orig = matrix(R, 3, 1, [x*y, z^-1, one(R)])
+  b = A * u_orig
+
+  solvable, u = can_solve_with_solution(A, b)
+  @test solvable
+  @test A * u == b
+end
+
 @testset "Laurent quotient" begin
   # Quick test
 
