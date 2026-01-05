@@ -231,19 +231,17 @@ function solve(A::MatElem{T}, b::MatElem{T}; side::Symbol = :left) where {T<:Lau
   col_gens = [F([A[i, j] for i in 1:m]) for j in 1:n]
   M, _ = sub(F, col_gens)
   
-  # For each column of b, find coordinates
-  result_cols = Vector{Vector{T}}()
+  # Build result matrix column by column
+  result = zero_matrix(R, n, ncols(b))
   for col in 1:ncols(b)
     b_vec = F([b[i, col] for i in 1:m])
     c = coordinates(b_vec, M)
-    sol_col = zeros(R, n)
     for (i, val) in c
-      sol_col[i] = val
+      result[i, col] = val
     end
-    push!(result_cols, sol_col)
   end
   
-  return matrix(R, n, ncols(b), vcat(result_cols...))
+  return result
 end
 
 @doc raw"""
@@ -310,20 +308,19 @@ function can_solve_with_solution(A::MatElem{T}, b::MatElem{T}; side::Symbol = :l
   col_gens = [F([A[i, j] for i in 1:m]) for j in 1:n]
   M, _ = sub(F, col_gens)
   
-  result_cols = Vector{Vector{T}}()
+  # Build result matrix column by column
+  result = zero_matrix(R, n, ncols(b))
   for col in 1:ncols(b)
     b_vec = F([b[i, col] for i in 1:m])
     if !(b_vec in M)
       return false, zero_matrix(R, n, ncols(b))
     end
     c = coordinates(b_vec, M)
-    sol_col = zeros(R, n)
     for (i, val) in c
-      sol_col[i] = val
+      result[i, col] = val
     end
-    push!(result_cols, sol_col)
   end
   
-  return true, matrix(R, n, ncols(b), vcat(result_cols...))
+  return true, result
 end
 

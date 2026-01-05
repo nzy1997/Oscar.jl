@@ -80,6 +80,37 @@ end
   solvable, u = can_solve_with_solution(A, b)
   @test solvable
   @test A * u == b
+
+  # Larger test case
+  F = GF(2)
+  Rxy, (x, y) = laurent_polynomial_ring(F, ["x", "y"])
+  o = one(Rxy)
+  z = zero(Rxy)
+  A = matrix(Rxy, [
+    o   z   z   z   z        z    x+1    y+1        z           z     z   z     z     z   z     z   z   z
+    z   o   z   z   z        z    x+1      z        z           z     z   z   x+1     z   z     z   z   z
+    z   z   o   z   z  1+y^-1 x+y^-1      z  1+y^-1           z   x+1   z     z     z   z     z   z   z
+    z   z   z   o   z        z    x+1      z        z           z     z   z     z   y+1   z     z   z   z
+    z   z   z   z   o        z      z  1+x^-1  1+x^-1     1+x^-1     z   z     z   y+1   z   y+1   z   z
+    z   z   z   z   z     y^-1      z      z        z     1+y^-1     z   z     z     z   z     y   z   y
+    z   z   z   z   z        z      o      z        z           z     z   z     z     z   z     z   z   z
+    z   z   z   z   z        z      z      o        z           z     z   z     z     z   z     z   z   z
+    z   z   z   z   z  1+y^-1      z      z     x^-1 y^-1+x^-1     z   z     z     z   z     z   z   z
+    z   z   o   z   z        z      z      z        z           o     z   z     z     z   z     y   x   y
+    o   z   o   z   z  1+y^-1      z      z        z     1+y^-1     z   z     z     z   z     z   x   z
+    z   z   z   z   z        z      z      z        z           z     z   z     o     z   z     z   z   z
+    z   o   o   z   z  1+y^-1      z      z        z     1+y^-1     z   z     z     z   x     z   x   z
+    z   z   z   o   z        z      z      z        z           z     z   y     z     z   z     z   z   z
+    z   z   z   z   z        z      z      z        z           z     z   z     z     o   z     z   z   z
+    z   z   z   z   z        z  1+y^-1    z        z           z     o   z     z     z   z     z   z   z
+    z   z   z   o   o        z      z      z        z           z     z   z     z     z   z     z   z   y
+    z   z   z   z   z        z      z  1+x^-1      z           z     z   z     z     z   z     o   z   z
+  ])
+  b = identity_matrix(Rxy, 18)
+
+  solvable, u = can_solve_with_solution(A, b)
+  @test solvable
+  @test A * u == b
 end
 
 @testset "Laurent quotient" begin
